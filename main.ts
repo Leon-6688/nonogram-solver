@@ -911,7 +911,12 @@ class Solver {
 function budgetsFor(cells: number): { work: number; nodes: number; probeCap: number } {
   if (cells <= 900) return { work: 2_000_000, nodes: 50_000, probeCap: 1_000_000 };
   if (cells <= 2_500) return { work: 4_000_000, nodes: 20_000, probeCap: 2_000_000 };
-  return { work: 200_000, nodes: 300, probeCap: 150_000 };
+  // Big puzzles: exact DFS is node-limited and placement counts are in the
+  // millions/billions, so the search cannot converge; probing determines
+  // ~0 cells. Cap the wasted work so the solver fails fast and the total
+  // stays well under the 60 s wall budget. (Verified: all four big practice
+  // puzzles hit the node cap unsolved at 300 nodes.)
+  return { work: 80_000, nodes: 120, probeCap: 50_000 };
 }
 
 function main(): void {
